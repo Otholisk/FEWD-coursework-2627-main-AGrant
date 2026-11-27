@@ -8,7 +8,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
         <AuthProvider>
             {" "}
             {/* ✅ THIS IS REQUIRED */}
-            <App/>
+            <App />
         </AuthProvider>
     </React.StrictMode>
 );

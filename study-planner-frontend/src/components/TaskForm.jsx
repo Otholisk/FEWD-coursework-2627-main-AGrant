@@ -52,7 +52,7 @@ const TaskForm = ({ onTaskCreated }) => {
 				onChange={handleChange}
 				required
 			/>
-
+			<br/>
 			<label htmlFor={"module"}>Module</label>
 			<input
 				id="module"
@@ -62,7 +62,7 @@ const TaskForm = ({ onTaskCreated }) => {
 				onChange={handleChange}
 				required
 			/>
-
+			<br/>
 			<label htmlFor={"deadline"}>Deadline</label>
 			<input
 				id="deadline"
@@ -72,7 +72,7 @@ const TaskForm = ({ onTaskCreated }) => {
 				onChange={handleChange}
 				required
 			/>
-
+			<br/>
 			<label htmlFor={"priority"}>Priority</label>
 			<select
 				id="priority"
@@ -84,7 +84,7 @@ const TaskForm = ({ onTaskCreated }) => {
 				<option value="medium">Medium</option>
 				<option value="high">High</option>
 			</select>
-
+			<br/>
 			<label htmlFor={"description"}>Description</label>
 			<textarea
 				id="description"
@@ -92,8 +92,9 @@ const TaskForm = ({ onTaskCreated }) => {
 				value={formData.description}
 				onChange={handleChange}
 			/>
-
+			<br/>
 			<button type="submit">Add Task</button>
+			<br/>
 		</form>
 	);
 };
