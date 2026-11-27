@@ -44,6 +44,7 @@ router.put("/:id", authenticate, async (req, res) => {
         if (result === 0) {
             return res.status(404).json({error: "Task not found or not authorized"});
         }
+
         res.json({message: "Updated"});
     } catch (err) {
         res.status(400).json({error: err.message});

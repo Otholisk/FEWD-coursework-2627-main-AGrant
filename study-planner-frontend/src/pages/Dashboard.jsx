@@ -1,12 +1,14 @@
 import { useState, useEffect, useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
-import { getTasks, createTask, deleteTask } from "../services/api";
+import { getTasks, createTask, deleteTask, updateTask } from "../services/api";
+import TaskEditForm from "../components/TaskEditForm";
 import TaskList from "../components/TaskList";
 import TaskForm from "../components/TaskForm";
 
 const Dashboard = () => {
 	const { token } = useContext(AuthContext);
 	const [tasks, setTasks] = useState([]);
+	const [editingTask, setEditingTask] = useState(null);
 
 	// Load task
 	useEffect(() => {
@@ -55,6 +57,24 @@ const Dashboard = () => {
 		}
 	};
 
+	const handleEditTask = (task) => {
+		setEditingTask(task);
+	}
+
+	const handleUpdateTask = async (updatedData) => {
+		try {
+			await updateTask(token, editingTask._id, updatedData);
+
+			// Refresh task list after update
+			const updatedTasks = await getTasks(token);
+			setTasks(updatedTasks);
+			setEditingTask(null); // Exit edit mode
+		} catch (error) {
+			console.error("Error updating task:", error);
+			alert("Failed to update task. Please try again.");
+		}
+	};
+
 
 	return (
 		<div>
@@ -62,9 +82,17 @@ const Dashboard = () => {
 
 			<p>Number of tasks: {tasks.length}</p>
 			<TaskForm onTaskCreated={handleTaskCreated} />
+			{editingTask && (
+			<TaskEditForm
+				task={editingTask}
+				onSave={handleUpdateTask}
+				onCancel={() => setEditingTask(null)}
+			/>
+			)}
 			<TaskList
 				tasks={tasks}
 				onDeleteTask={handleTaskDeleted}
+				onEditTask={handleEditTask}
 			/>
 		</div>
 	);
