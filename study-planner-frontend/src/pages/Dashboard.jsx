@@ -1,6 +1,6 @@
 import { useState, useEffect, useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
-import { getTasks, createTask } from "../services/api";
+import { getTasks, createTask, deleteTask } from "../services/api";
 import TaskList from "../components/TaskList";
 import TaskForm from "../components/TaskForm";
 
@@ -38,13 +38,34 @@ const Dashboard = () => {
 		}
 	};
 
+	// Handle task deletion
+	const handleTaskDeleted = async (taskId) => {
+		const confirmed = window.confirm("Are you sure you want to delete this task?");
+		if (!confirmed) return;
+
+		try {
+			await deleteTask(token, taskId);
+
+			// Refresh task list after deletion
+			const updatedTasks = await getTasks(token);
+			setTasks(updatedTasks);
+		} catch (error) {
+			console.error("Error deleting task:", error);
+			alert("Failed to delete task. Please try again.");
+		}
+	};
+
+
 	return (
 		<div>
 			<h1>Dashboard</h1>
 
 			<p>Number of tasks: {tasks.length}</p>
 			<TaskForm onTaskCreated={handleTaskCreated} />
-			<TaskList tasks={tasks} />
+			<TaskList
+				tasks={tasks}
+				onDeleteTask={handleTaskDeleted}
+			/>
 		</div>
 	);
 };

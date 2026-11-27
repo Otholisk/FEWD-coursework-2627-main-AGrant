@@ -52,13 +52,14 @@ router.put("/:id", authenticate, async (req, res) => {
 
 // ✅ DELETE TASK
 router.delete("/:id", authenticate, async (req, res) => {
-    res.json({message: "Deleted"});
+
 
     try {
         const result = await deleteTask(req.params.id, req.user.userId);
         if (result === 0) {
             return res.status(404).json({error: "Task not found or not authorized"});
         }
+        res.json({message: "Deleted"});
     } catch (err) {
         res.status(500).json({error: err.message});
     }
