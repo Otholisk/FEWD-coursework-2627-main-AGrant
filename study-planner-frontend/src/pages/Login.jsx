@@ -1,54 +1,54 @@
-import { useState, useContext } from "react";
-import { useNavigate } from "react-router-dom";
-import { AuthContext } from "../context/AuthContext";
+import {useState, useContext} from "react";
+import {useNavigate} from "react-router-dom";
+import {AuthContext} from "../context/AuthContext";
 
 const Login = () => {
-  const { login } = useContext(AuthContext);
-  const navigate = useNavigate();
+    const {login} = useContext(AuthContext);
+    const navigate = useNavigate();
 
-  const [form, setForm] = useState({
-    username: "",
-    password: "",
-  });
-
-  const submit = async () => {
-    const res = await fetch("http://localhost:3000/api/users/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
+    const [form, setForm] = useState({
+        username: "",
+        password: "",
     });
 
-    const data = await res.json();
+    const submit = async () => {
+        const res = await fetch("http://localhost:3000/api/users/login", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(form),
+        });
 
-    console.log("login response:", data);
+        const data = await res.json();
 
-    login(data.token);
+        console.log("login response:", data);
 
-    console.log("✅ calling navigate...");
-    navigate("/dashboard");
-  };
+        login(data.token);
 
-  return (
-    <div>
-      <input
-        placeholder="username"
-        onChange={(e) => setForm({ ...form, username: e.target.value })}
-      />
+        console.log("✅ calling navigate...");
+        navigate("/dashboard");
+    };
 
-      <input
-        type="password"
-        placeholder="password"
-        onChange={(e) => setForm({ ...form, password: e.target.value })}
-      />
+    return (
+        <div>
+            <input
+                placeholder="username"
+                onChange={(e) => setForm({...form, username: e.target.value})}
+            />
 
-      <button onClick={submit}>Login</button>
+            <input
+                type="password"
+                placeholder="password"
+                onChange={(e) => setForm({...form, password: e.target.value})}
+            />
 
-      <p>
-        Don’t have an account?
-        <button onClick={() => navigate("/register")}>Register</button>
-      </p>
-    </div>
-  );
+            <button onClick={submit}>Login</button>
+
+            <p>
+                Don’t have an account?
+                <button onClick={() => navigate("/register")}>Register</button>
+            </p>
+        </div>
+    );
 };
 
 export default Login;

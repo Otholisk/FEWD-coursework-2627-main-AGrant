@@ -26,46 +26,46 @@
 
 // export default Dashboard;
 
-import { useEffect, useState, useContext } from "react";
-import { AuthContext } from "../context/AuthContext";
-import { getTasks } from "../services/api";
+import {useEffect, useState, useContext} from "react";
+import {AuthContext} from "../context/AuthContext";
+import {getTasks} from "../services/api";
 import TaskList from "../components/TaskList";
 
 const Dashboard = () => {
-  const { token } = useContext(AuthContext);
-  const [tasks, setTasks] = useState([]);
+    const {token} = useContext(AuthContext);
+    const [tasks, setTasks] = useState([]);
 
-  useEffect(() => {
-    const loadTasks = async () => {
-      try {
-        console.log("✅ token in Dashboard:", token);
+    useEffect(() => {
+        const loadTasks = async () => {
+            try {
+                console.log("✅ token in Dashboard:", token);
 
-        const data = await getTasks(token);
+                const data = await getTasks(token);
 
-        console.log("✅ tasks received from API:", data);
+                console.log("✅ tasks received from API:", data);
 
-        setTasks(data);
-      } catch (err) {
-        console.error("❌ error loading tasks:", err);
-      }
-    };
+                setTasks(data);
+            } catch (err) {
+                console.error("❌ error loading tasks:", err);
+            }
+        };
 
-    if (token) {
-      loadTasks();
-    }
-  }, [token]);
+        if (token) {
+            loadTasks();
+        }
+    }, [token]);
 
-  return (
-    <div>
-      <h1>Dashboard</h1>
+    return (
+        <div>
+            <h1>Dashboard</h1>
 
-      {/* ✅ Debug output */}
-      <p>Number of tasks: {tasks.length}</p>
+            {/* ✅ Debug output */}
+            <p>Number of tasks: {tasks.length}</p>
 
-      {/* ✅ Safe rendering */}
-      <TaskList tasks={tasks} />
-    </div>
-  );
+            {/* ✅ Safe rendering */}
+            <TaskList tasks={tasks}/>
+        </div>
+    );
 };
 
 export default Dashboard;
