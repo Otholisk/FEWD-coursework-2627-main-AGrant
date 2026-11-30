@@ -94,14 +94,29 @@ const Dashboard = () => {
 		return task.status === statusFilter;
 	});
 
+	// Statistics
+	const totalTasks = tasks.length;
 
+	const completedTasks = tasks.filter((task)=> task.status === "completed").length;
+	const underwayTasks = tasks.filter((task)=> task.status === "underway").length;
+	const notStartedTasks = tasks.filter((task)=> task.status === "not-started").length;
+
+	const completionPercentage = totalTasks === 0 ? 0 : (completedTasks / totalTasks) * 100;
 
 
 	return (
 		<div>
 			<h1>Dashboard</h1>
+			<div className={"dashboard-stats"}>
+				<p>Total Tasks: {totalTasks}</p>
+				<p>Completed Tasks: {completedTasks}</p>
+				<p>Underway Tasks: {underwayTasks}</p>
+				<p>Not Started Tasks: {notStartedTasks}</p>
+				<p>Completion Percentage: {completionPercentage.toFixed(2)}%</p>
+				<progress value={completionPercentage} max={100}/>
+			</div>
+			<h2>Create New Task</h2>
 
-			<p>Number of tasks: {tasks.length}</p>
 			<TaskForm onTaskCreated={handleTaskCreated} />
 			{editingTask && (
 			<TaskEditForm
