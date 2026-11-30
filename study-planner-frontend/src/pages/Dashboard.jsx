@@ -1,9 +1,11 @@
 import { useState, useEffect, useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
+import Navbar from "../components/Navbar";
 import { getTasks, createTask, deleteTask, updateTask, updateTaskStatus} from "../services/api";
 import TaskEditForm from "../components/TaskEditForm";
 import TaskList from "../components/TaskList";
 import TaskForm from "../components/TaskForm";
+
 
 import "./Dashboard.css";
 
@@ -107,46 +109,48 @@ const Dashboard = () => {
 
 
 	return (
-		<div className={"dashboard"}>
-			<h1>Dashboard</h1>
-			<div className={"dashboard-stats"}>
-				<p>Total Tasks: {totalTasks}</p>
-				<p>Completed Tasks: {completedTasks}</p>
-				<p>Underway Tasks: {underwayTasks}</p>
-				<p>Not Started Tasks: {notStartedTasks}</p>
-				<p>Completion Percentage: {completionPercentage.toFixed(2)}%</p>
-				<progress value={completionPercentage} max={100}/>
-			</div>
-			<h2>Create New Task</h2>
+		<>
+			<Navbar />
+			<div className={"dashboard"}>
+				<h1>Dashboard</h1>
+				<div className={"dashboard-stats"}>
+					<p>Total Tasks: {totalTasks}</p>
+					<p>Completed Tasks: {completedTasks}</p>
+					<p>Underway Tasks: {underwayTasks}</p>
+					<p>Not Started Tasks: {notStartedTasks}</p>
+					<p>Completion Percentage: {completionPercentage.toFixed(2)}%</p>
+					<progress value={completionPercentage} max={100}/>
+				</div>
 
-			<TaskForm onTaskCreated={handleTaskCreated} />
-			{editingTask && (
-			<TaskEditForm
-				task={editingTask}
-				onSave={handleUpdateTask}
-				onCancel={() => setEditingTask(null)}
-			/>
-			)}
-			<div>
-				<label htmlFor="status-filter">Filter by Status: </label>
-				<select
-					id={"status-filter"}
-					value={statusFilter}
-					onChange={(e) => setStatusFilter(e.target.value)}
-					>
-					<option value={"all"}>All Tasks</option>
-					<option value={"not-started"}>Not Started</option>
-					<option value={"underway"}>Underway</option>
-					<option value={"completed"}>Completed</option>
-				</select>
+				<TaskForm onTaskCreated={handleTaskCreated} />
+				{editingTask && (
+				<TaskEditForm
+					task={editingTask}
+					onSave={handleUpdateTask}
+					onCancel={() => setEditingTask(null)}
+				/>
+				)}
+				<div>
+					<label htmlFor="status-filter">Filter by Status: </label>
+					<select
+						id={"status-filter"}
+						value={statusFilter}
+						onChange={(e) => setStatusFilter(e.target.value)}
+						>
+						<option value={"all"}>All Tasks</option>
+						<option value={"not-started"}>Not Started</option>
+						<option value={"underway"}>Underway</option>
+						<option value={"completed"}>Completed</option>
+					</select>
+				</div>
+				<TaskList
+					tasks={filteredTasks}
+					onDeleteTask={handleTaskDeleted}
+					onEditTask={handleEditTask}
+					onStatusChange={handleStatusChange}
+				/>
 			</div>
-			<TaskList
-				tasks={filteredTasks}
-				onDeleteTask={handleTaskDeleted}
-				onEditTask={handleEditTask}
-				onStatusChange={handleStatusChange}
-			/>
-		</div>
+		</>
 	);
 };
 
