@@ -9,6 +9,7 @@ const Dashboard = () => {
 	const { token } = useContext(AuthContext);
 	const [tasks, setTasks] = useState([]);
 	const [editingTask, setEditingTask] = useState(null);
+	const [statusFilter, setStatusFilter] = useState("all");
 
 	// Load task
 	useEffect(() => {
@@ -88,6 +89,13 @@ const Dashboard = () => {
 		}
 	}
 
+	const filteredTasks = tasks.filter((task) => {
+		if (statusFilter === "all") return true;
+		return task.status === statusFilter;
+	});
+
+
+
 
 	return (
 		<div>
@@ -102,8 +110,21 @@ const Dashboard = () => {
 				onCancel={() => setEditingTask(null)}
 			/>
 			)}
+			<div>
+				<label htmlFor="status-filter">Filter by Status: </label>
+				<select
+					id={"status-filter"}
+					value={statusFilter}
+					onChange={(e) => setStatusFilter(e.target.value)}
+					>
+					<option value={"all"}>All Tasks</option>
+					<option value={"not-started"}>Not Started</option>
+					<option value={"underway"}>Underway</option>
+					<option value={"completed"}>Completed</option>
+				</select>
+			</div>
 			<TaskList
-				tasks={tasks}
+				tasks={filteredTasks}
 				onDeleteTask={handleTaskDeleted}
 				onEditTask={handleEditTask}
 				onStatusChange={handleStatusChange}
