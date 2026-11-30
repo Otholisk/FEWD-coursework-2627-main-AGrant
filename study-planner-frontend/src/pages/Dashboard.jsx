@@ -5,6 +5,8 @@ import TaskEditForm from "../components/TaskEditForm";
 import TaskList from "../components/TaskList";
 import TaskForm from "../components/TaskForm";
 
+import "./Dashboard.css";
+
 const Dashboard = () => {
 	const { token } = useContext(AuthContext);
 	const [tasks, setTasks] = useState([]);
@@ -105,7 +107,7 @@ const Dashboard = () => {
 
 
 	return (
-		<div>
+		<div className={"dashboard"}>
 			<h1>Dashboard</h1>
 			<div className={"dashboard-stats"}>
 				<p>Total Tasks: {totalTasks}</p>
