@@ -1,6 +1,6 @@
 import { useState, useEffect, useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
-import { getTasks, createTask, deleteTask, updateTask } from "../services/api";
+import { getTasks, createTask, deleteTask, updateTask, updateTaskStatus} from "../services/api";
 import TaskEditForm from "../components/TaskEditForm";
 import TaskList from "../components/TaskList";
 import TaskForm from "../components/TaskForm";
@@ -75,6 +75,19 @@ const Dashboard = () => {
 		}
 	};
 
+	const handleStatusChange = async (taskId, newStatus) => {
+		try {
+			await updateTaskStatus(token, taskId, newStatus);
+
+			// Refresh task list after status change
+			const updatedTasks = await getTasks(token);
+			setTasks(updatedTasks);
+		} catch (error) {
+			console.error("Error updating task status:", error);
+			alert("Failed to update task status. Please try again.");
+		}
+	}
+
 
 	return (
 		<div>
@@ -93,6 +106,7 @@ const Dashboard = () => {
 				tasks={tasks}
 				onDeleteTask={handleTaskDeleted}
 				onEditTask={handleEditTask}
+				onStatusChange={handleStatusChange}
 			/>
 		</div>
 	);
