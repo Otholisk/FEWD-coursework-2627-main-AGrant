@@ -66,11 +66,10 @@ const TaskForm = ({ onTaskCreated }) => {
 			<label htmlFor={"deadline"}>Deadline</label>
 			<input
 				id="deadline"
-				type="datetime-local"
+				type="date"
 				name="deadline"
 				value={formData.deadline}
 				onChange={handleChange}
-				required
 			/>
 			<br/>
 			<label htmlFor={"priority"}>Priority</label>

@@ -8,7 +8,8 @@ const TaskList = ({tasks, onDeleteTask, onEditTask, onStatusChange}) => {
                     <p>Priority: {task.priority}</p>
 
                     <p>Status: {task.status}</p>
-
+                    <p>Deadline: {task.deadline}</p>
+                    <p>Description: {task.description}</p>
                     <label htmlFor={`status-${task._id}`}>Change Status:</label>
                     <select
                         id={`status-${task._id}`}

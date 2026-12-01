@@ -5,6 +5,7 @@ import { getTasks, createTask, deleteTask, updateTask, updateTaskStatus} from ".
 import TaskEditForm from "../components/TaskEditForm";
 import TaskList from "../components/TaskList";
 import TaskForm from "../components/TaskForm";
+import UnscheduledTasks from "../components/UnscheduledTasks";
 
 
 import "./Dashboard.css";
@@ -14,6 +15,12 @@ const Dashboard = () => {
 	const [tasks, setTasks] = useState([]);
 	const [editingTask, setEditingTask] = useState(null);
 	const [statusFilter, setStatusFilter] = useState("all");
+	const [moduleFilter, setModuleFilter] = useState("all");
+	const [deadlineFrom, setDeadlineFrom] = useState("");
+	const [deadlineTo, setDeadlineTo] = useState("");
+	const [searchTerm, setSearchTerm] = useState("");
+	const [viewMode, setViewMode] = useState("list");
+	const [currentMonth, setCurrentMonth] = useState(new Date());
 
 	// Load task
 	useEffect(() => {
@@ -24,11 +31,11 @@ const Dashboard = () => {
 			} catch (error) {
 			console.error("Error loading tasks:", error);
 			}
-		}
+		};
 
-	if (token) {
-		loadTasks();
-	}
+		if (token) {
+			loadTasks();
+		}
 	}, [token]);
 
 	// Handle task creation
@@ -93,10 +100,65 @@ const Dashboard = () => {
 		}
 	}
 
+	const modules = [...new Set(
+		tasks.map((task) => task.module).filter((module)=> module && module.trim() && module.toLowerCase() !== "")
+	)]
+
 	const filteredTasks = tasks.filter((task) => {
-		if (statusFilter === "all") return true;
-		return task.status === statusFilter;
+		const search = searchTerm.toLowerCase().trim();
+
+		const matchesSearch =
+			String(task.title || "").toLowerCase().includes(search) ||
+			String(task.module || "").toLowerCase().includes(search) ||
+			String(task.description || "").toLowerCase().includes(search);
+
+		const taskDate = task.deadline ? new Date(task.deadline) : null;
+		const deadlineDate = taskDate && !Number.isNaN(taskDate.getTime()) ? taskDate.toISOString().slice(0,10) : "";
+		const hasDeadlineFilter = deadlineFrom || deadlineTo;
+
+		const matchesDeadline = !hasDeadlineFilter || (
+			deadlineDate !== "" && (!deadlineFrom || deadlineDate >= deadlineFrom) && (!deadlineTo || deadlineDate <= deadlineTo)
+		);
+
+		const matchesStatus = statusFilter === "all" ||task.status === statusFilter;
+
+		const matchesModule = moduleFilter === "all" ||task.module === moduleFilter;
+
+		return matchesSearch && matchesStatus && matchesModule && matchesDeadline;
 	});
+
+	const year = currentMonth.getFullYear();
+	const month = currentMonth.getMonth();
+
+	const firstDayOfMonth = new Date(year, month, 1);
+	const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+	// Make Monday the first day of the week
+	const startingDay = (firstDayOfMonth.getDay() + 6) % 7;
+
+	// Create the calendar dates, including empty spaces
+	const calendarCells = [
+		...Array(startingDay).fill(null),
+		...Array.from(
+			{ length: daysInMonth },
+			(_, index) => new Date(year, month, index + 1)
+		)
+	];
+
+	// Group tasks by their deadline
+	const tasksByDate = filteredTasks.reduce((groups, task) => {
+		if (!task.deadline) return groups;
+
+		const dateKey = String(task.deadline).slice(0, 10);
+
+		if (!groups[dateKey]) {
+			groups[dateKey] = [];
+		}
+
+		groups[dateKey].push(task);
+
+		return groups;
+	}, {});
 
 	// Statistics
 	const totalTasks = tasks.length;
@@ -131,24 +193,157 @@ const Dashboard = () => {
 				/>
 				)}
 				<div>
-					<label htmlFor="status-filter">Filter by Status: </label>
-					<select
-						id={"status-filter"}
-						value={statusFilter}
-						onChange={(e) => setStatusFilter(e.target.value)}
+					<div className={"task-search"}>
+						<label htmlFor={"task-search"}>Search Tasks:</label>
+						<input
+							id={"task-search"}
+							type={"search"}
+							placeholder={"Search by title, module or description... "}
+							value={searchTerm}
+							onChange={(e) => setSearchTerm(e.target.value)}
+						/>
+					</div>
+					<div className={"deadline-filter"}>
+						<div>
+							<label htmlFor={"deadline-from"}> Deadline From:</label>
+							<input
+								id={"deadline-from"}
+								type={"date"}
+								value={deadlineFrom}
+								max={deadlineTo || undefined}
+								onChange={(e) => setDeadlineFrom(e.target.value)}
+							/>
+						</div>
+						<div>
+							<label htmlFor={"deadline-to"}> Deadline To:</label>
+							<input
+								id={"deadline-to"}
+								type={"date"}
+								value={deadlineTo}
+								min={deadlineFrom || undefined}
+								onChange={(e) => setDeadlineTo(e.target.value)}
+							/>
+						</div>
+					</div>
+					<div className={"status-filter"}>
+						<label htmlFor="status-filter">Filter by Status: </label>
+						<select
+							id={"status-filter"}
+							value={statusFilter}
+							onChange={(e) => setStatusFilter(e.target.value)}
+							>
+							<option value={"all"}>All Tasks</option>
+							<option value={"not-started"}>Not Started</option>
+							<option value={"underway"}>Underway</option>
+							<option value={"completed"}>Completed</option>
+						</select>
+					</div>
+					<div className={"module-filter"}>
+						<label htmlFor={"module-filter"}> Filter by Module:</label>
+						<select
+							id={"module-filter"}
+							value={moduleFilter}
+							onChange={(e) => setModuleFilter(e.target.value)}
 						>
-						<option value={"all"}>All Tasks</option>
-						<option value={"not-started"}>Not Started</option>
-						<option value={"underway"}>Underway</option>
-						<option value={"completed"}>Completed</option>
-					</select>
+							<option value={"all"}>All Modules</option>
+							{modules.map((module) => (
+								<option key={module} value={module}>
+									{module}
+								</option>
+							))}
+						</select>
+					</div>
 				</div>
-				<TaskList
-					tasks={filteredTasks}
-					onDeleteTask={handleTaskDeleted}
-					onEditTask={handleEditTask}
-					onStatusChange={handleStatusChange}
-				/>
+				<div className={"view-controls"}>
+					<button
+						type="button"
+						className={viewMode === "list" ? "active" : ""}
+						onClick={() => setViewMode("list")}
+					>List View</button>
+					<button
+						type="button"
+						className={viewMode === "calendar" ? "active" : ""}
+						onClick={() => setViewMode("calendar")}
+					>Calendar View</button>
+				</div>
+				{viewMode === "list" ? (
+					<TaskList
+						tasks={filteredTasks}
+						onDeleteTask={handleTaskDeleted}
+						onEditTask={handleEditTask}
+						onStatusChange={handleStatusChange}
+					/>
+				) : (
+					<div className="calendar-view">
+						<div className="calendar-header">
+							<button
+								type="button"
+								onClick={() => setCurrentMonth(new Date(year, month - 1, 1))}
+							>Previous</button>
+
+							<h2>
+								{currentMonth.toLocaleDateString("en-GB", {
+									month: "long",
+									year: "numeric"
+								})}
+							</h2>
+
+							<button
+								type="button"
+								onClick={() => setCurrentMonth(new Date(year, month + 1, 1))}
+							>Next</button>
+						</div>
+
+						<div className="calendar-grid">
+							{["Monday", "Tuesday", "Wednesday", "Thursday",
+								"Friday", "Saturday", "Sunday"].map((day) => (
+								<div className="calendar-weekday" key={day}>
+									{day}
+								</div>
+							))}
+
+							{calendarCells.map((date, index) => {
+								if (!date) {
+									return (
+										<div className="calendar-cell empty" key={`empty-${index}`}/>
+									);
+								}
+
+								const dateKey = [
+									date.getFullYear(),
+									String(date.getMonth() + 1).padStart(2, "0"),
+									String(date.getDate()).padStart(2, "0")
+								].join("-");
+
+								const isToday =
+									date.toDateString() === new Date().toDateString();
+
+								return (
+									<div className={`calendar-cell ${isToday ? "today" : ""}`} key={dateKey}>
+										<span className="calendar-date">
+											{date.getDate()}
+										</span>
+										{(tasksByDate[dateKey] || []).map((task) => (
+											<button
+												type="button"
+												className="calendar-task"
+												key={task._id}
+												onClick={() => handleEditTask(task)}
+												title={task.title}
+											>{task.title}</button>
+										))}
+									</div>
+								);
+							})}
+						</div>
+						<UnscheduledTasks
+							tasks={filteredTasks}
+							onDeleteTask={handleTaskDeleted}
+							onEditTask={handleEditTask}
+							onStatusChange={handleStatusChange}
+						/>
+					</div>
+				)}
 			</div>
 		</>
 	);
