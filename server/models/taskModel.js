@@ -5,6 +5,29 @@ import {v4 as uuidv4} from "uuid";
 const VALID_STATUS = ["not-started", "underway", "completed"];
 const VALID_PRIORITY = ["low", "medium", "high"];
 
+const isValidDeadline = (deadline) => {
+	// Empty deadlines are allowed
+	if (!deadline) {
+		return true;
+	}
+
+	// Check YYYY-MM-DD format
+	if (typeof deadline !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) {
+		return false;
+	}
+
+	// Check that the calendar date actually exists
+	const [year, month, day] = deadline.split("-").map(Number);
+
+	const date = new Date(Date.UTC(year, month - 1, day));
+
+	return (
+		date.getUTCFullYear() === year &&
+		date.getUTCMonth() === month - 1 &&
+		date.getUTCDate() === day
+	);
+};
+
 // validate task info
 const validateTask = (task) => {
 	// check if title exists
@@ -23,11 +46,8 @@ const validateTask = (task) => {
 	}
 
 	// check if deadline is a valid date if provided
-	if (task.deadline) {
-		const date = new Date(task.deadline);
-		if (Number.isNaN(date.getTime())) {
-			throw new Error("please enter a valid deadline");
-		}
+	if (!isValidDeadline(task.deadline)) {
+		throw new Error("Please enter a valid deadline.")
 	}
 
 	// Check priority
@@ -91,6 +111,10 @@ export const updateTask = async (id, userId, update) => {
 		throw new Error("Invalid priority value");
 	}
 
+	if (Object.prototype.hasOwnProperty.call(update, "deadline") && !isValidDeadline(update.deadline)) {
+		throw new Error("Invalid deadline value");
+	}
+
 	// ✅ validate status
 	if (update.status && !VALID_STATUS.includes(update.status)) {
 		throw new Error("Invalid status value");
@@ -126,3 +150,5 @@ export const updateStatus = async (id, userId, status) => {
 		}
 	);
 };
+
+

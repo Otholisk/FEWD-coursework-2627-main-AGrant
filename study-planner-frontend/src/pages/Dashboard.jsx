@@ -6,6 +6,8 @@ import TaskEditForm from "../components/TaskEditForm";
 import TaskList from "../components/TaskList";
 import TaskForm from "../components/TaskForm";
 import UnscheduledTasks from "../components/UnscheduledTasks";
+import TaskFilters from "../components/TaskFilters.jsx";
+import TaskCharts from "../components/TaskCharts";
 
 
 import "./Dashboard.css";
@@ -16,6 +18,7 @@ const Dashboard = () => {
 	const [editingTask, setEditingTask] = useState(null);
 	const [statusFilter, setStatusFilter] = useState("all");
 	const [moduleFilter, setModuleFilter] = useState("all");
+	const [sortOrder, setSortOrder] = useState("ascending");
 	const [deadlineFrom, setDeadlineFrom] = useState("");
 	const [deadlineTo, setDeadlineTo] = useState("");
 	const [searchTerm, setSearchTerm] = useState("");
@@ -127,6 +130,19 @@ const Dashboard = () => {
 		return matchesSearch && matchesStatus && matchesModule && matchesDeadline;
 	});
 
+	const sortedTasks = [...filteredTasks].sort((a, b) => {
+		if (!a.deadline) return 1;
+		if(!b.deadline) return -1;
+
+		if(sortOrder === "ascending") {
+			return a.deadline.localeCompare(b.deadline)
+		}
+		if(sortOrder === "descending") {
+			return b.deadline.localeCompare(a.deadline);
+		}
+		}
+	)
+
 	const year = currentMonth.getFullYear();
 	const month = currentMonth.getMonth();
 
@@ -181,7 +197,7 @@ const Dashboard = () => {
 					<p>Underway Tasks: {underwayTasks}</p>
 					<p>Not Started Tasks: {notStartedTasks}</p>
 					<p>Completion Percentage: {completionPercentage.toFixed(2)}%</p>
-					<progress value={completionPercentage} max={100}/>
+					<TaskCharts tasks={tasks} />
 				</div>
 
 				<TaskForm onTaskCreated={handleTaskCreated} />
@@ -192,67 +208,22 @@ const Dashboard = () => {
 					onCancel={() => setEditingTask(null)}
 				/>
 				)}
-				<div>
-					<div className={"task-search"}>
-						<label htmlFor={"task-search"}>Search Tasks:</label>
-						<input
-							id={"task-search"}
-							type={"search"}
-							placeholder={"Search by title, module or description... "}
-							value={searchTerm}
-							onChange={(e) => setSearchTerm(e.target.value)}
-						/>
-					</div>
-					<div className={"deadline-filter"}>
-						<div>
-							<label htmlFor={"deadline-from"}> Deadline From:</label>
-							<input
-								id={"deadline-from"}
-								type={"date"}
-								value={deadlineFrom}
-								max={deadlineTo || undefined}
-								onChange={(e) => setDeadlineFrom(e.target.value)}
-							/>
-						</div>
-						<div>
-							<label htmlFor={"deadline-to"}> Deadline To:</label>
-							<input
-								id={"deadline-to"}
-								type={"date"}
-								value={deadlineTo}
-								min={deadlineFrom || undefined}
-								onChange={(e) => setDeadlineTo(e.target.value)}
-							/>
-						</div>
-					</div>
-					<div className={"status-filter"}>
-						<label htmlFor="status-filter">Filter by Status: </label>
-						<select
-							id={"status-filter"}
-							value={statusFilter}
-							onChange={(e) => setStatusFilter(e.target.value)}
-							>
-							<option value={"all"}>All Tasks</option>
-							<option value={"not-started"}>Not Started</option>
-							<option value={"underway"}>Underway</option>
-							<option value={"completed"}>Completed</option>
-						</select>
-					</div>
-					<div className={"module-filter"}>
-						<label htmlFor={"module-filter"}> Filter by Module:</label>
-						<select
-							id={"module-filter"}
-							value={moduleFilter}
-							onChange={(e) => setModuleFilter(e.target.value)}
-						>
-							<option value={"all"}>All Modules</option>
-							{modules.map((module) => (
-								<option key={module} value={module}>
-									{module}
-								</option>
-							))}
-						</select>
-					</div>
+				<div className={"filters"}>
+					<TaskFilters
+						searchTerm={searchTerm}
+						setSearchTerm={setSearchTerm}
+						statusFilter={statusFilter}
+						setStatusFilter={setStatusFilter}
+						moduleFilter={moduleFilter}
+						setModuleFilter={setModuleFilter}
+						deadlineFrom={deadlineFrom}
+						setDeadlineFrom={setDeadlineFrom}
+						deadlineTo={deadlineTo}
+						setDeadlineTo={setDeadlineTo}
+						modules={modules}
+						sortOrder={sortOrder}
+						setSortOrder={setSortOrder}
+					/>
 				</div>
 				<div className={"view-controls"}>
 					<button
@@ -268,7 +239,7 @@ const Dashboard = () => {
 				</div>
 				{viewMode === "list" ? (
 					<TaskList
-						tasks={filteredTasks}
+						tasks={sortedTasks}
 						onDeleteTask={handleTaskDeleted}
 						onEditTask={handleEditTask}
 						onStatusChange={handleStatusChange}

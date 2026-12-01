@@ -70,6 +70,8 @@ const TaskForm = ({ onTaskCreated }) => {
 				name="deadline"
 				value={formData.deadline}
 				onChange={handleChange}
+				min={"2000-01-01"}
+				max={"2030-12-31"}
 			/>
 			<br/>
 			<label htmlFor={"priority"}>Priority</label>
