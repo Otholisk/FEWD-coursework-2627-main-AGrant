@@ -79,6 +79,10 @@ To check and build the frontend for production, navigate to the frontend directo
 npm run build
 ```
 
+## User Profile
+
+When you open the application in the browser you can then click Register, provide your own details and then log in, creating your own user profile.
+
 ## Technologies Used
 
 - React
